@@ -1,12 +1,9 @@
+import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 
 import app from "../src/worker/index";
 
 describe("worker API", () => {
-  const env = {
-    AIRMONITOR_API_TOKEN: "test-token",
-  } as NonNullable<Parameters<typeof app.request>[2]>;
-
   it("responds to health checks without authentication", async () => {
     const response = await app.request("/healthz");
 
