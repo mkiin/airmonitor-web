@@ -15,6 +15,9 @@
       "database_id": "a26fbdd5-6456-4513-a8cc-c56767dba717"
     }
   ],
+  "secrets": {
+    "required": ["AIRMONITOR_API_TOKEN"]
+  },
   "assets": {
     "directory": "./dist/client",
     "not_found_handling": "single-page-application"
