@@ -39,12 +39,56 @@ describe("worker API", () => {
       "/api/readings",
       {
         method: "POST",
-        headers: { Authorization: "Bearer test-token" },
+        headers: {
+          Authorization: "Bearer test-token",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ co2_ppm: 800, temperature: 22.5, humidity: 45 }),
       },
       env
     );
 
     expect(response.status).toBe(201);
     expect(await response.json()).toEqual({ status: "created" });
+  });
+
+  it("rejects readings with missing fields", async () => {
+    const response = await app.request(
+      "/api/readings",
+      {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer test-token",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ co2_ppm: 800, temperature: 22.5 }),
+      },
+      env
+    );
+
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: "Invalid reading" });
+  });
+
+  it("rejects readings with non-numeric values", async () => {
+    const response = await app.request(
+      "/api/readings",
+      {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer test-token",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          co2_ppm: "800",
+          temperature: 22.5,
+          humidity: 45,
+        }),
+      },
+      env
+    );
+
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: "Invalid reading" });
   });
 });
