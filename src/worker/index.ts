@@ -31,7 +31,9 @@ app.post(
   bodyLimit({ maxSize: 4096 }),
   vValidator("json", readingSchema),
   async (c) => {
-    return c.json(c.req.valid("json"), 201);
+    const reading = c.req.valid("json");
+    console.info("Received reading:", reading);
+    return c.json(reading, 201);
   }
 );
 
