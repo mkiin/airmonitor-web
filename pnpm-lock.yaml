@@ -121,7 +121,10 @@ importers:
     devDependencies:
       '@cloudflare/vite-plugin':
         specifier: 1.52.1
-        version: 1.52.1(vite@7.3.7(@types/node@24.10.1)(yaml@2.9.1))(wrangler@4.136.1(@types/node@24.10.1))
+        version: 1.52.1(vite@7.3.7(@types/node@24.10.1)(yaml@2.9.1))(wrangler@4.136.1(@cloudflare/workers-types@5.20261007.1)(@types/node@24.10.1))
+      '@cloudflare/workers-types':
+        specifier: ^5.20261007.1
+        version: 5.20261007.1
       '@types/node':
         specifier: 24.10.1
         version: 24.10.1
@@ -157,7 +160,7 @@ importers:
         version: 5.0.3(@types/node@24.10.1)(vite@7.3.7(@types/node@24.10.1)(yaml@2.9.1))
       wrangler:
         specifier: 4.136.1
-        version: 4.136.1(@types/node@24.10.1)
+        version: 4.136.1(@cloudflare/workers-types@5.20261007.1)(@types/node@24.10.1)
 
 packages:
 
@@ -340,6 +343,9 @@ packages:
     engines: {node: '>=16'}
     cpu: [x64]
     os: [win32]
+
+  '@cloudflare/workers-types@5.20261007.1':
+    resolution: {integrity: sha512-NUzZ+p0tDFK6RXbJ/pa7sTG93y5zoK34gIV2PGvUMA+pwoKBBAeTlnvrLaQsDWswYW5gQA/b124+XZc0tn8Ihg==}
 
   '@cspotcode/source-map-support@0.8.1':
     resolution: {integrity: sha512-IchNf6dN4tHoMFIn/7OE8LWZ19Y6q/67Bmf6vnGREv8RSbBVb9LPJxEcnwrcwX6ixSvaiGoomAUvu4YSxXrVgw==}
@@ -2462,14 +2468,14 @@ snapshots:
     optionalDependencies:
       workerd: 1.20260921.1
 
-  '@cloudflare/vite-plugin@1.52.1(vite@7.3.7(@types/node@24.10.1)(yaml@2.9.1))(wrangler@4.136.1(@types/node@24.10.1))':
+  '@cloudflare/vite-plugin@1.52.1(vite@7.3.7(@types/node@24.10.1)(yaml@2.9.1))(wrangler@4.136.1(@cloudflare/workers-types@5.20261007.1)(@types/node@24.10.1))':
     dependencies:
       '@cloudflare/unenv-preset': 2.16.1(unenv@2.0.0-rc.24)(workerd@1.20260811.1)
       miniflare: 5.20260811.1-alpha
       unenv: 2.0.0-rc.24
       vite: 7.3.7(@types/node@24.10.1)(yaml@2.9.1)
       workerd: 1.20260811.1
-      wrangler: 4.136.1(@types/node@24.10.1)
+      wrangler: 4.136.1(@cloudflare/workers-types@5.20261007.1)(@types/node@24.10.1)
       ws: 8.21.0
     transitivePeerDependencies:
       - bufferutil
@@ -2504,6 +2510,8 @@ snapshots:
 
   '@cloudflare/workerd-windows-64@1.20260921.1':
     optional: true
+
+  '@cloudflare/workers-types@5.20261007.1': {}
 
   '@cspotcode/source-map-support@0.8.1':
     dependencies:
@@ -3979,7 +3987,7 @@ snapshots:
       '@cloudflare/workerd-linux-arm64': 1.20260921.1
       '@cloudflare/workerd-windows-64': 1.20260921.1
 
-  wrangler@4.136.1(@types/node@24.10.1):
+  wrangler@4.136.1(@cloudflare/workers-types@5.20261007.1)(@types/node@24.10.1):
     dependencies:
       '@cloudflare/kv-asset-handler': 0.5.0
       '@cloudflare/unenv-preset': 2.16.2(unenv@2.0.0-rc.24)(workerd@1.20260921.1)
@@ -3990,6 +3998,7 @@ snapshots:
       unenv: 2.0.0-rc.24
       workerd: 1.20260921.1
     optionalDependencies:
+      '@cloudflare/workers-types': 5.20261007.1
       fsevents: 2.3.3
     transitivePeerDependencies:
       - '@types/node'

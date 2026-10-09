@@ -24,6 +24,12 @@ pnpm run build
 
 `lint` は Oxlint と `oxlint-tsgolint` で型認識ルールと TypeScript の型エラーを検査します。フォーマットには Oxfmt と `ultracite/oxfmt` の設定を使用します。
 
+## D1
+
+Cloudflare D1 の `airmonitor-web` データベースを Worker に `DB` としてバインドしています。Worker からは `env.DB`、Hono のハンドラーからは `c.env.DB` でアクセスできます。ローカル開発では Wrangler がローカルの D1 を使用します。
+
+`worker-configuration.d.ts` はバインド型だけを Wrangler で生成したファイルです。ランタイム型は `@cloudflare/workers-types` を参照するため、大きなランタイム型定義をリポジトリに保存する必要はありません。`wrangler.json` のバインドを変更したら `pnpm run cf-typegen` を実行してください。
+
 ## デプロイ
 
 ローカルでは `pnpm exec wrangler login` の後に以下を実行します。

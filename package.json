@@ -12,7 +12,8 @@
     "format": "oxfmt --write .",
     "test": "vitest run",
     "deploy": "wrangler deploy",
-    "cf-typegen": "wrangler types"
+    "cf-typegen": "wrangler types --include-runtime=false",
+    "cf-typegen:check": "wrangler types --include-runtime=false --check"
   },
   "dependencies": {
     "hono": "4.11.1",
@@ -21,6 +22,7 @@
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "1.52.1",
+    "@cloudflare/workers-types": "^5.20261007.1",
     "@types/node": "24.10.1",
     "@types/react": "19.2.7",
     "@types/react-dom": "19.2.3",

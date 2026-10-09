@@ -8,6 +8,13 @@
     "enabled": true
   },
   "upload_source_maps": true,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "airmonitor-web",
+      "database_id": "a26fbdd5-6456-4513-a8cc-c56767dba717"
+    }
+  ],
   "assets": {
     "directory": "./dist/client",
     "not_found_handling": "single-page-application"

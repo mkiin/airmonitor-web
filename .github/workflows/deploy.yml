@@ -24,6 +24,8 @@ jobs:
           cache: pnpm
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+      - name: Check Cloudflare binding types
+        run: pnpm run cf-typegen:check
       - name: Check formatting
         run: pnpm run format:check
       - name: Lint and type check
