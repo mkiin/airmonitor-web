@@ -67,7 +67,7 @@ describe("worker API", () => {
     );
 
     expect(response.status).toBe(400);
-    expect(await response.json()).toEqual({ error: "Invalid reading" });
+    expect(await response.json()).toMatchObject({ success: false });
   });
 
   it("rejects readings with non-numeric values", async () => {
@@ -89,6 +89,6 @@ describe("worker API", () => {
     );
 
     expect(response.status).toBe(400);
-    expect(await response.json()).toEqual({ error: "Invalid reading" });
+    expect(await response.json()).toMatchObject({ success: false });
   });
 });

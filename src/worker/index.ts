@@ -1,9 +1,9 @@
+import { vValidator } from "@hono/valibot-validator";
 import { Hono } from "hono";
 import { bearerAuth } from "hono/bearer-auth";
 import { bodyLimit } from "hono/body-limit";
 import { secureHeaders } from "hono/secure-headers";
-import { validator } from "hono/validator";
-import { number, object, safeParse } from "valibot";
+import { number, object } from "valibot";
 
 const readingSchema = object({
   co2_ppm: number(),
@@ -29,13 +29,7 @@ app.use("/api/*", async (c, next) => {
 app.post(
   "/api/readings",
   bodyLimit({ maxSize: 4096 }),
-  validator("json", (value, c) => {
-    const result = safeParse(readingSchema, value);
-    if (!result.success) {
-      return c.json({ error: "Invalid reading" }, 400);
-    }
-    return result.output;
-  }),
+  vValidator("json", readingSchema),
   async (c) => {
     // D1 INSERT
 

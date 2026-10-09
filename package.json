@@ -16,6 +16,7 @@
     "cf-typegen:check": "wrangler types --include-runtime=false --check"
   },
   "dependencies": {
+    "@hono/valibot-validator": "^0.6.1",
     "hono": "4.11.1",
     "react": "19.2.1",
     "react-dom": "19.2.1",
