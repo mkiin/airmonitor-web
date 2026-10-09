@@ -31,9 +31,7 @@ app.post(
   bodyLimit({ maxSize: 4096 }),
   vValidator("json", readingSchema),
   async (c) => {
-    // D1 INSERT
-
-    return c.json({ status: "created" }, 201);
+    return c.json(c.req.valid("json"), 201);
   }
 );
 

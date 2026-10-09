@@ -49,7 +49,11 @@ describe("worker API", () => {
     );
 
     expect(response.status).toBe(201);
-    expect(await response.json()).toEqual({ status: "created" });
+    expect(await response.json()).toEqual({
+      co2_ppm: 800,
+      temperature: 22.5,
+      humidity: 45,
+    });
   });
 
   it("rejects readings with missing fields", async () => {
