@@ -1,0 +1,38 @@
+{
+  "name": "airmonitor-web",
+  "private": true,
+  "description": "Air Monitor web starter on Cloudflare Workers",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "oxlint --type-aware --type-check --max-warnings=0 .",
+    "format:check": "oxfmt --check .",
+    "format": "oxfmt --write .",
+    "test": "vitest run",
+    "deploy": "wrangler deploy",
+    "cf-typegen": "wrangler types"
+  },
+  "dependencies": {
+    "hono": "4.11.1",
+    "react": "19.2.1",
+    "react-dom": "19.2.1"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "1.52.1",
+    "@types/node": "24.10.1",
+    "@types/react": "19.2.7",
+    "@types/react-dom": "19.2.3",
+    "@vitejs/plugin-react": "5.1.1",
+    "oxfmt": "^0.72.0",
+    "oxlint": "^1.87.0",
+    "oxlint-tsgolint": "^7.0.2003",
+    "typescript": "7.0.2",
+    "ultracite": "^7.12.4",
+    "vite": "^7.0.0",
+    "vitest": "^5.0.3",
+    "wrangler": "4.136.1"
+  },
+  "packageManager": "pnpm@12.3.4"
+}

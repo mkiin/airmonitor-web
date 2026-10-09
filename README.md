@@ -1,0 +1,36 @@
+# Air Monitor Web
+
+Cloudflare の [Vite + React + Hono テンプレート](https://github.com/cloudflare/templates/tree/main/vite-react-template)を使ったフロントエンドの初期構成です。静的な React アプリと `/api/` の Hono API を Cloudflare Workers に配信します。
+
+公開 URL: https://airmonitor-web.mkiin.workers.dev
+
+## 開発
+
+Node.js 24 と pnpm 12.3.4 を使用します。
+
+```sh
+pnpm install
+pnpm dev
+```
+
+## 検証
+
+```sh
+pnpm run format:check
+pnpm run lint
+pnpm test
+pnpm run build
+```
+
+`lint` は Oxlint と `oxlint-tsgolint` で型認識ルールと TypeScript の型エラーを検査します。フォーマットには Oxfmt と `ultracite/oxfmt` の設定を使用します。
+
+## デプロイ
+
+ローカルでは `pnpm exec wrangler login` の後に以下を実行します。
+
+```sh
+pnpm run build
+pnpm run deploy
+```
+
+GitHub Actions は `main` への push でフォーマット、型チェック込み lint、テスト、ビルドを順に実行し、成功時だけ Cloudflare Workers にデプロイします。リポジトリ Secrets に `CLOUDFLARE_API_TOKEN` と `CLOUDFLARE_ACCOUNT_ID` を設定してください。API トークンには対象アカウントの Workers 編集権限が必要です。
