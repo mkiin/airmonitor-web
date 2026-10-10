@@ -1,9 +1,24 @@
 import { env } from "cloudflare:workers";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
 import app from "../src/worker/index";
 
 describe("worker API", () => {
+  beforeAll(async () => {
+    await env.DB.prepare(
+      `CREATE TABLE readings (
+         id INTEGER PRIMARY KEY AUTOINCREMENT,
+         temperature REAL NOT NULL,
+         humidity REAL NOT NULL,
+         co2_ppm REAL NOT NULL,
+         received_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+       ) STRICT`
+    ).run();
+    await env.DB.prepare(
+      "CREATE INDEX readings_received_at_idx ON readings (received_at)"
+    ).run();
+  });
+
   it("responds to health checks without authentication", async () => {
     const response = await app.request("/healthz");
 
@@ -54,6 +69,18 @@ describe("worker API", () => {
       temperature: 22.5,
       humidity: 45,
     });
+
+    const stored = await env.DB.prepare(
+      "SELECT * FROM readings ORDER BY id DESC LIMIT 1"
+    ).first<{ received_at: string }>();
+    expect(stored).toMatchObject({
+      co2_ppm: 800,
+      temperature: 22.5,
+      humidity: 45,
+    });
+    expect(stored?.received_at).toMatch(
+      /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/
+    );
   });
 
   it("rejects readings with missing fields", async () => {

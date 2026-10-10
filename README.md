@@ -30,6 +30,13 @@ Cloudflare D1 の `airmonitor-web` データベースを Worker に `DB` とし�
 
 `worker-configuration.d.ts` はバインド型だけを Wrangler で生成したファイルです。ランタイム型は `@cloudflare/workers-types` を参照するため、大きなランタイム型定義をリポジトリに保存する必要はありません。`wrangler.json` のバインドを変更したら `pnpm run cf-typegen` を実行してください。
 
+ローカルおよび本番 D1 のマイグレーションは、それぞれ次のコマンドで適用します。
+
+```sh
+pnpm run db:migrate
+pnpm run db:migrate:production
+```
+
 `/api/*` はリクエスト先と同じ Origin のブラウザー呼び出しだけを許可します。CORS は認証ではないため、公開 API にデータ操作を追加する場合は別途認証を実装してください。
 
 ## デプロイ

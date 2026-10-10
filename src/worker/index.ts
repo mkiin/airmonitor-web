@@ -3,13 +3,26 @@ import { Hono } from "hono";
 import { bearerAuth } from "hono/bearer-auth";
 import { bodyLimit } from "hono/body-limit";
 import { secureHeaders } from "hono/secure-headers";
-import { number, object } from "valibot";
+import { type InferOutput, number, object } from "valibot";
 
 const readingSchema = object({
   co2_ppm: number(),
   temperature: number(),
   humidity: number(),
 });
+
+type Reading = InferOutput<typeof readingSchema>;
+
+export async function recordReading(db: D1Database, reading: Reading) {
+  await db
+    .prepare(
+      `INSERT INTO readings (temperature, humidity, co2_ppm)
+       VALUES (?, ?, ?)`
+    )
+    .bind(reading.temperature, reading.humidity, reading.co2_ppm)
+    .run();
+}
+
 const app = new Hono<{ Bindings: Env }>();
 
 app.use("*", secureHeaders());
@@ -32,7 +45,7 @@ app.post(
   vValidator("json", readingSchema),
   async (c) => {
     const reading = c.req.valid("json");
-    console.info("Received reading:", reading);
+    await recordReading(c.env.DB, reading);
     return c.json(reading, 201);
   }
 );

@@ -11,6 +11,8 @@
     "format:check": "oxfmt --check .",
     "format": "oxfmt --write .",
     "test": "vitest run",
+    "db:migrate": "wrangler d1 migrations apply airmonitor-web --local",
+    "db:migrate:production": "wrangler d1 migrations apply airmonitor-web --remote",
     "deploy": "wrangler deploy",
     "cf-typegen": "wrangler types --include-runtime=false",
     "cf-typegen:check": "wrangler types --include-runtime=false --check"
