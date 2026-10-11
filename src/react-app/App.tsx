@@ -1,5 +1,5 @@
-function App() {
-  return;
-}
+import { ReadingsDashboardContainer } from "@/components/reading-dashboard/ReadingsDashboardContainer";
 
-export default App;
+export default function App() {
+  return <ReadingsDashboardContainer />;
+}
