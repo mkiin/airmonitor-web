@@ -1,5 +1,6 @@
+import app from "@worker/index";
 import { env } from "cloudflare:workers";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { validReading } from "../fixtures/readings";
 import { applyTestMigrations } from "../support/database";
@@ -7,6 +8,48 @@ import { jsonRequest, TEST_API_TOKEN } from "../support/requests";
 
 describe("readings API", () => {
   beforeAll(applyTestMigrations);
+  beforeEach(async () => {
+    await env.DB.prepare("DELETE FROM readings").run();
+  });
+
+  it("returns aggregated readings for the requested period without authentication", async () => {
+    const receivedAt = new Date();
+    const bucketAt = new Date(receivedAt);
+    bucketAt.setUTCMinutes(0, 0, 0);
+
+    await env.DB.prepare(
+      "INSERT INTO readings (temperature, humidity, co2_ppm, received_at) VALUES (?, ?, ?, ?)"
+    )
+      .bind(20, 40, 800, receivedAt.toISOString())
+      .run();
+    await env.DB.prepare(
+      "INSERT INTO readings (temperature, humidity, co2_ppm, received_at) VALUES (?, ?, ?, ?)"
+    )
+      .bind(24, 50, 1000, receivedAt.toISOString())
+      .run();
+
+    const response = await app.request("/api/readings?period=day", {}, env);
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({
+      aggregatedReading: [
+        {
+          received_at: bucketAt.toISOString(),
+          temperature: 22,
+          humidity: 45,
+          co2_ppm: 900,
+          sample_count: 2,
+        },
+      ],
+      period: "day",
+    });
+  });
+
+  it("rejects an unsupported GET period", async () => {
+    const response = await app.request("/api/readings?period=hour", {}, env);
+
+    expect(response.status).toBe(400);
+  });
 
   it("rejects a request without a bearer token", async () => {
     const response = await jsonRequest("/api/readings", validReading);

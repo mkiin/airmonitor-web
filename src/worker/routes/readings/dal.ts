@@ -1,11 +1,11 @@
 import type { Period, Reading } from "./types";
 
-export type StoredReading = Reading & {
+type StoredReading = Reading & {
   id: number;
   received_at: string;
 };
 
-export type AggregatedReading = Reading & {
+type AggregatedReading = Reading & {
   received_at: string;
   sample_count: number;
 };
