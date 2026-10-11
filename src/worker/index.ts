@@ -1,9 +1,9 @@
-import { sValidator } from "@hono/standard-validator";
 import { Hono } from "hono";
 import { bearerAuth } from "hono/bearer-auth";
-import { bodyLimit } from "hono/body-limit";
 import { secureHeaders } from "hono/secure-headers";
 import { type InferOutput, number, object } from "valibot";
+
+import { readings } from "./routes/readings";
 
 const readingSchema = object({
   co2_ppm: number(),
@@ -27,27 +27,19 @@ const app = new Hono<{ Bindings: Env }>();
 
 app.use("*", secureHeaders());
 
-app.get("/healthz", (c) => {
-  return c.json({
-    status: "ok",
-  });
-});
-
 app.use("/api/*", async (c, next) => {
   return bearerAuth({
     token: c.env.AIRMONITOR_API_TOKEN,
   })(c, next);
 });
 
-app.post(
-  "/api/readings",
-  bodyLimit({ maxSize: 4096 }),
-  sValidator("json", readingSchema),
-  async (c) => {
-    const reading = c.req.valid("json");
-    await recordReading(c.env.DB, reading);
-    return c.json(reading, 201);
-  }
-);
+const routes = app
+  .get("/healthz", (c) => {
+    return c.json({
+      status: "ok",
+    });
+  })
+  .route("/api/readings", readings);
 
+export type AppType = typeof routes;
 export default app;
