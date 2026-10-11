@@ -1,6 +1,8 @@
-import { cloudflareTest } from "@cloudflare/vitest-plugin";
+import { cloudflareTest, readD1Migrations } from "@cloudflare/vitest-plugin";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
+
+const testMigrations = await readD1Migrations("migrations");
 
 export default defineConfig({
   plugins: [
@@ -10,10 +12,16 @@ export default defineConfig({
         configPath: "./wrangler.json",
       },
       miniflare: {
-        bindings: { AIRMONITOR_API_TOKEN: "test-token" },
+        bindings: {
+          AIRMONITOR_API_TOKEN: "test-token",
+          TEST_MIGRATIONS: testMigrations,
+        },
       },
     }),
   ],
+  resolve: {
+    tsconfigPaths: true,
+  },
   test: {
     include: ["test/**/*.test.ts", "test/**/*.test.tsx"],
   },
