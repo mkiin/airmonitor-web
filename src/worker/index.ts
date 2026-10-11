@@ -1,4 +1,4 @@
-import { vValidator } from "@hono/valibot-validator";
+import { sValidator } from "@hono/standard-validator";
 import { Hono } from "hono";
 import { bearerAuth } from "hono/bearer-auth";
 import { bodyLimit } from "hono/body-limit";
@@ -42,7 +42,7 @@ app.use("/api/*", async (c, next) => {
 app.post(
   "/api/readings",
   bodyLimit({ maxSize: 4096 }),
-  vValidator("json", readingSchema),
+  sValidator("json", readingSchema),
   async (c) => {
     const reading = c.req.valid("json");
     await recordReading(c.env.DB, reading);

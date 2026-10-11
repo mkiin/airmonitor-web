@@ -20,7 +20,7 @@
   "dependencies": {
     "@base-ui/react": "^1.8.0",
     "@fontsource-variable/jetbrains-mono": "^5.3.0",
-    "@hono/valibot-validator": "^0.6.1",
+    "@hono/standard-validator": "^0.4.0",
     "@phosphor-icons/react": "^2.1.10",
     "@tailwindcss/vite": "^4.3.3",
     "class-variance-authority": "^0.7.1",
