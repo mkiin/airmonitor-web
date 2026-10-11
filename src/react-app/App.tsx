@@ -1,7 +1,5 @@
-// src/App.tsx
-
 function App() {
-  return <></>;
+  return;
 }
 
 export default App;

@@ -11,4 +11,4 @@ export const querySchema = object({
 });
 
 export type Reading = InferOutput<typeof readingSchema>;
-export type Period = InferOutput<typeof querySchema>;
+export type Period = InferOutput<typeof querySchema>["period"];

@@ -10,7 +10,7 @@ export type AggregatedReading = Reading & {
   sample_count: number;
 };
 
-const bucketExpressions: Record<Period["period"], string> = {
+const bucketExpressions: Record<Period, string> = {
   day: "strftime('%Y-%m-%dT%H:00:00.000Z', received_at)",
   week: "strftime('%Y-%m-%dT%H:%M:%fZ', received_at, '+9 hours', 'start of day', '-9 hours')",
   month:
@@ -18,7 +18,7 @@ const bucketExpressions: Record<Period["period"], string> = {
   year: "strftime('%Y-%m-%dT%H:%M:%fZ', received_at, '+9 hours', 'start of month', '-9 hours')",
 };
 
-const periods: Record<Period["period"], { start: string; duration: string }> = {
+const periods: Record<Period, { start: string; duration: string }> = {
   day: {
     start: "date('now', '+9 hours')",
     duration: "+1 day",
@@ -59,8 +59,8 @@ export async function getLatestReading(db: D1Database) {
 }
 
 export async function getReading(db: D1Database, period: Period) {
-  const { start, duration } = periods[period.period];
-  const bucket = bucketExpressions[period.period];
+  const { start, duration } = periods[period];
+  const bucket = bucketExpressions[period];
 
   const { results } = await db
     .prepare(

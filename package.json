@@ -23,6 +23,7 @@
     "@hono/standard-validator": "^0.4.0",
     "@phosphor-icons/react": "^2.1.10",
     "@tailwindcss/vite": "^4.3.3",
+    "@tanstack/charts": "^1.1.0",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.4.0",
     "hono": "4.11.1",

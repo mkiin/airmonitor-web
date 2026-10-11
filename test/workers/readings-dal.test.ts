@@ -46,7 +46,7 @@ describe("readings DAL", () => {
     await insertReading(today + hour + 10 * 60_000, 40);
 
     expect(await getLatestReading(env.DB)).toMatchObject({ temperature: 40 });
-    expect(await getReading(env.DB, { period: "day" })).toEqual([
+    expect(await getReading(env.DB, "day")).toEqual([
       {
         received_at: new Date(today).toISOString(),
         temperature: 25,
@@ -74,7 +74,7 @@ describe("readings DAL", () => {
     await insertReading(lastMonday + 7 * day - 1, 40);
     await insertReading(lastMonday + 7 * day, 99);
 
-    expect(await getReading(env.DB, { period: "week" })).toEqual([
+    expect(await getReading(env.DB, "week")).toEqual([
       {
         received_at: new Date(lastMonday).toISOString(),
         temperature: 25,
@@ -102,7 +102,7 @@ describe("readings DAL", () => {
     await insertReading(monthStart, 20);
     await insertReading(monthStart + hour, 30);
 
-    expect(await getReading(env.DB, { period: "month" })).toEqual([
+    expect(await getReading(env.DB, "month")).toEqual([
       {
         received_at: new Date(monthStart).toISOString(),
         temperature: 25,
@@ -111,7 +111,7 @@ describe("readings DAL", () => {
         sample_count: 2,
       },
     ]);
-    const yearly = await getReading(env.DB, { period: "year" });
+    const yearly = await getReading(env.DB, "year");
     expect(yearly[0]).toMatchObject({
       received_at: new Date(yearStart).toISOString(),
     });
