@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import App from "@/react-app/App";
+import App from "@/App";
 
 describe("sample UI", () => {
   it("renders the template heading", () => {

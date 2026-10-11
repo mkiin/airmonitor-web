@@ -1,6 +1,5 @@
+import app from "@worker/index";
 import { env } from "cloudflare:workers";
-
-import app from "@/worker/index";
 
 export const TEST_API_TOKEN = "test-token";
 

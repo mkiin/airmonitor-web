@@ -1,6 +1,9 @@
 {
-  "extends": "./tsconfig.paths.json",
   "compilerOptions": {
+    "paths": {
+      "@/*": ["./src/react-app/*"],
+      "@worker/*": ["./src/worker/*"]
+    },
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
     "target": "ES2020",
     "useDefineForClassFields": true,

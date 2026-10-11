@@ -1,6 +1,5 @@
+import app from "@worker/index";
 import { describe, expect, it } from "vitest";
-
-import app from "@/worker/index";
 
 describe("health API", () => {
   it("responds without authentication", async () => {
