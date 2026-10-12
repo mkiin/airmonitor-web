@@ -5,6 +5,7 @@ import {
   getLatestReading,
   getReading,
 } from "../../src/worker/routes/readings/dal";
+import { dalAggregates, dalSamples } from "../fixtures/readings";
 import { applyTestMigrations } from "../support/database";
 
 const hour = 60 * 60 * 1000;
@@ -19,14 +20,17 @@ function jstStartOfDay(now = new Date()) {
   );
 }
 
-async function insertReading(receivedAt: number, temperature: number) {
+async function insertReading(
+  receivedAt: number,
+  reading: { temperature: number; humidity: number; co2_ppm: number }
+) {
   await env.DB.prepare(
     "INSERT INTO readings (temperature, humidity, co2_ppm, received_at) VALUES (?, ?, ?, ?)"
   )
     .bind(
-      temperature,
-      temperature + 10,
-      temperature * 100,
+      reading.temperature,
+      reading.humidity,
+      reading.co2_ppm,
       new Date(receivedAt).toISOString()
     )
     .run();
@@ -40,26 +44,20 @@ describe("readings DAL", () => {
 
   it("returns the latest reading and averages today's readings by JST hour", async () => {
     const today = jstStartOfDay();
-    await insertReading(today - 1, 99);
-    await insertReading(today + 10 * 60_000, 20);
-    await insertReading(today + 40 * 60_000, 30);
-    await insertReading(today + hour + 10 * 60_000, 40);
+    await insertReading(today - 1, dalSamples.outside);
+    await insertReading(today + 10 * 60_000, dalSamples.first);
+    await insertReading(today + 40 * 60_000, dalSamples.second);
+    await insertReading(today + hour + 10 * 60_000, dalSamples.third);
 
-    expect(await getLatestReading(env.DB)).toMatchObject({ temperature: 40 });
+    expect(await getLatestReading(env.DB)).toMatchObject(dalSamples.third);
     expect(await getReading(env.DB, "day")).toEqual([
       {
         received_at: new Date(today).toISOString(),
-        temperature: 25,
-        humidity: 35,
-        co2_ppm: 2500,
-        sample_count: 2,
+        ...dalAggregates.firstTwo,
       },
       {
         received_at: new Date(today + hour).toISOString(),
-        temperature: 40,
-        humidity: 50,
-        co2_ppm: 4000,
-        sample_count: 1,
+        ...dalAggregates.third,
       },
     ]);
   });
@@ -68,26 +66,20 @@ describe("readings DAL", () => {
     const today = jstStartOfDay();
     const weekday = new Date(today + jstOffset).getUTCDay();
     const lastMonday = today - (((weekday + 6) % 7) + 7) * day;
-    await insertReading(lastMonday - 1, 99);
-    await insertReading(lastMonday, 20);
-    await insertReading(lastMonday + 30 * 60_000, 30);
-    await insertReading(lastMonday + 7 * day - 1, 40);
-    await insertReading(lastMonday + 7 * day, 99);
+    await insertReading(lastMonday - 1, dalSamples.outside);
+    await insertReading(lastMonday, dalSamples.first);
+    await insertReading(lastMonday + 30 * 60_000, dalSamples.second);
+    await insertReading(lastMonday + 7 * day - 1, dalSamples.third);
+    await insertReading(lastMonday + 7 * day, dalSamples.outside);
 
     expect(await getReading(env.DB, "week")).toEqual([
       {
         received_at: new Date(lastMonday).toISOString(),
-        temperature: 25,
-        humidity: 35,
-        co2_ppm: 2500,
-        sample_count: 2,
+        ...dalAggregates.firstTwo,
       },
       {
         received_at: new Date(lastMonday + 6 * day).toISOString(),
-        temperature: 40,
-        humidity: 50,
-        co2_ppm: 4000,
-        sample_count: 1,
+        ...dalAggregates.third,
       },
     ]);
   });
@@ -97,18 +89,15 @@ describe("readings DAL", () => {
     const monthStart =
       Date.UTC(jst.getUTCFullYear(), jst.getUTCMonth(), 1) - jstOffset;
     const yearStart = Date.UTC(jst.getUTCFullYear(), 0, 1) - jstOffset;
-    await insertReading(yearStart - 1, 99);
-    await insertReading(yearStart, 10);
-    await insertReading(monthStart, 20);
-    await insertReading(monthStart + hour, 30);
+    await insertReading(yearStart - 1, dalSamples.outside);
+    await insertReading(yearStart, dalSamples.yearStart);
+    await insertReading(monthStart, dalSamples.first);
+    await insertReading(monthStart + hour, dalSamples.second);
 
     expect(await getReading(env.DB, "month")).toEqual([
       {
         received_at: new Date(monthStart).toISOString(),
-        temperature: 25,
-        humidity: 35,
-        co2_ppm: 2500,
-        sample_count: 2,
+        ...dalAggregates.firstTwo,
       },
     ]);
     const yearly = await getReading(env.DB, "year");

@@ -25,7 +25,11 @@ export const readings = new Hono<{ Bindings: Env }>()
     sValidator("json", readingSchema),
     async (c) => {
       const reading = c.req.valid("json");
-      await recordReading(c.env.DB, reading);
+      await recordReading(c.env.DB, {
+        ...reading,
+        temperature: reading.temperature / 1000,
+        humidity: reading.humidity / 1000,
+      });
       return c.json(reading, 201);
     }
   );

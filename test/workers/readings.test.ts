@@ -2,7 +2,13 @@ import app from "@worker/index";
 import { env } from "cloudflare:workers";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import { validReading } from "../fixtures/readings";
+import {
+  apiAggregatedReading,
+  apiInputReadings,
+  invalidReadings,
+  storedValidReading,
+  validReading,
+} from "../fixtures/readings";
 import { applyTestMigrations } from "../support/database";
 import { jsonRequest, TEST_API_TOKEN } from "../support/requests";
 
@@ -17,29 +23,25 @@ describe("readings API", () => {
     const bucketAt = new Date(receivedAt);
     bucketAt.setUTCMinutes(0, 0, 0);
 
-    await env.DB.prepare(
-      "INSERT INTO readings (temperature, humidity, co2_ppm, received_at) VALUES (?, ?, ?, ?)"
-    )
-      .bind(20, 40, 800, receivedAt.toISOString())
-      .run();
-    await env.DB.prepare(
-      "INSERT INTO readings (temperature, humidity, co2_ppm, received_at) VALUES (?, ?, ?, ?)"
-    )
-      .bind(24, 50, 1000, receivedAt.toISOString())
-      .run();
+    for (const reading of apiInputReadings) {
+      await env.DB.prepare(
+        "INSERT INTO readings (temperature, humidity, co2_ppm, received_at) VALUES (?, ?, ?, ?)"
+      )
+        .bind(
+          reading.temperature,
+          reading.humidity,
+          reading.co2_ppm,
+          receivedAt.toISOString()
+        )
+        .run();
+    }
 
     const response = await app.request("/api/readings?period=day", {}, env);
 
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({
       aggregatedReading: [
-        {
-          received_at: bucketAt.toISOString(),
-          temperature: 22,
-          humidity: 45,
-          co2_ppm: 900,
-          sample_count: 2,
-        },
+        { received_at: bucketAt.toISOString(), ...apiAggregatedReading },
       ],
       period: "day",
     });
@@ -80,7 +82,7 @@ describe("readings API", () => {
     const stored = await env.DB.prepare(
       "SELECT * FROM readings ORDER BY id DESC LIMIT 1"
     ).first<{ received_at: string }>();
-    expect(stored).toMatchObject(validReading);
+    expect(stored).toMatchObject(storedValidReading);
     expect(stored?.received_at).toMatch(
       /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/
     );
@@ -89,7 +91,7 @@ describe("readings API", () => {
   it("rejects a reading with missing fields", async () => {
     const response = await jsonRequest(
       "/api/readings",
-      { co2_ppm: 800, temperature: 22.5 },
+      invalidReadings.missingHumidity,
       TEST_API_TOKEN
     );
 
@@ -100,7 +102,7 @@ describe("readings API", () => {
   it("rejects a reading with non-numeric values", async () => {
     const response = await jsonRequest(
       "/api/readings",
-      { ...validReading, co2_ppm: "800" },
+      invalidReadings.nonNumericCo2,
       TEST_API_TOKEN
     );
 

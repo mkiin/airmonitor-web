@@ -6,19 +6,13 @@ import { readingsQueryOptions } from "@/api";
 import App from "@/App";
 import { ReadingsCharts } from "@/components/reading-dashboard/ReadingsCharts";
 
+import { dashboardReading, jstBoundaryReading } from "./fixtures/readings";
+
 describe("readings UI", () => {
   it("renders the period controls and cached readings", () => {
     const queryClient = new QueryClient();
     queryClient.setQueryData(readingsQueryOptions("day").queryKey, {
-      aggregatedReading: [
-        {
-          received_at: "2026-10-11T00:00:00.000Z",
-          temperature: 22.5,
-          humidity: 45,
-          co2_ppm: 800,
-          sample_count: 2,
-        },
-      ],
+      aggregatedReading: [dashboardReading],
       period: "day",
     });
 
@@ -45,21 +39,10 @@ describe("readings UI", () => {
 
   it("shows a UTC month boundary as the corresponding JST date", () => {
     const html = renderToStaticMarkup(
-      <ReadingsCharts
-        readings={[
-          {
-            received_at: "2026-09-30T15:00:00.000Z",
-            temperature: 20.3,
-            humidity: 45,
-            co2_ppm: 800,
-            sample_count: 4,
-          },
-        ]}
-        isFetching={false}
-      />
+      <ReadingsCharts readings={[jstBoundaryReading]} isFetching={false} />
     );
 
-    expect(html).toContain('dateTime="2026-09-30T15:00:00.000Z"');
+    expect(html).toContain(`dateTime="${jstBoundaryReading.received_at}"`);
     expect(html).toContain("2026/10/01 00:00 JST");
   });
 });
