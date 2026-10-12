@@ -54,5 +54,5 @@
     "vitest": "^4.1.11",
     "wrangler": "4.149.0"
   },
-  "packageManager": "pnpm@12.3.4"
+  "packageManager": "pnpm@12.7.0"
 }
